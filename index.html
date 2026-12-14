@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>PlateLab · Modal Analyzer</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#111c2e;--panel2:#17243a;--line:#263752;--text:#edf4ff;--muted:#9aabc3;--accent:#69d5c3;--blue:#77a9ff;--orange:#ffbf69;--red:#ff758f;--shadow:0 18px 50px #03081355;font:14px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -15%,#1c3656 0,transparent 45%),var(--bg);color:var(--text);min-height:100vh}
+button,input,select{font:inherit;color:inherit}button,select,input{border:1px solid var(--line);border-radius:9px;background:#0d1728}
+button{cursor:pointer;padding:9px 13px;transition:.18s ease}button:hover{border-color:var(--accent);transform:translateY(-1px)}button:active{transform:none}button.primary{background:var(--accent);color:#08201e;border-color:var(--accent);font-weight:750}button.quiet{background:transparent}
+input,select{width:100%;padding:9px 10px;min-height:40px}input:focus,select:focus,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=range]{padding:0;accent-color:var(--accent)}input[type=checkbox]{width:auto;min-height:auto;accent-color:var(--accent)}
+header{max-width:1450px;padding:24px clamp(16px,3vw,40px) 15px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:18px}
+.brand{display:flex;align-items:center;gap:12px}.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(140deg,#69d5c3,#77a9ff);display:grid;place-items:center;color:#071521;font-size:21px;font-weight:900;box-shadow:0 8px 25px #69d5c333}
+h1{font-size:clamp(20px,3vw,27px);letter-spacing:-.04em;margin:0}.tagline{color:var(--muted);font-size:12px;margin:2px 0 0}.header-actions{display:flex;gap:8px;align-items:center}
+main{max-width:1450px;margin:auto;padding:0 clamp(16px,3vw,40px) 36px}.status{border:1px solid #264457;background:#102633;color:#c4f7ed;padding:10px 14px;border-radius:11px;margin:4px 0 14px}.status.error{border-color:#763b4d;background:#321923;color:#ffd2d9}
+.layout{display:grid;grid-template-columns:minmax(290px,360px) minmax(0,1fr);gap:14px;align-items:start}.left,.right{display:grid;gap:14px}.card{background:linear-gradient(145deg,#132036f5,#101a2bf5);border:1px solid var(--line);border-radius:15px;box-shadow:var(--shadow);padding:16px}
+.card-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}.card h2{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:#b9c9de;margin:0}.step{color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.08em}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.field label{display:flex;justify-content:space-between;gap:8px;font-size:11px;color:var(--muted);margin:0 0 5px}.field .unit{color:#71839e}.span2{grid-column:1/-1}.subhead{grid-column:1/-1;color:#d4e2f5;font-weight:650;font-size:12px;padding-top:7px;border-top:1px solid var(--line);margin-top:3px}
+.seg{display:flex;gap:4px;padding:4px;border:1px solid var(--line);border-radius:10px;background:#0d1728}.seg button{flex:1;background:transparent;border:0;padding:7px 8px;color:var(--muted)}.seg button.active{background:#234454;color:#d6fff5;font-weight:700}
+.edge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.note,.caption{font-size:11px;color:var(--muted);margin:8px 0 0}.note{line-height:1.55}.material-chips{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}.chip{border:1px solid var(--line);border-radius:99px;color:var(--muted);padding:3px 8px;font-size:10px}
+.metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:12px}.metric{border:1px solid var(--line);background:#0d1728;border-radius:11px;padding:10px 12px;min-width:0}.metric small{display:block;color:var(--muted);font-size:10px}.metric strong{display:block;font-size:17px;letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.metric em{font-size:10px;color:var(--muted);font-style:normal}
+.viz{position:relative;background:linear-gradient(180deg,#0d1728,#0b1423);border:1px solid var(--line);border-radius:12px;overflow:hidden}.viz canvas{width:100%;height:auto;display:block}.toolbar{display:flex;gap:7px;align-items:center;flex-wrap:wrap}.toolbar button{font-size:11px;padding:7px 10px}.toolbar .active{border-color:var(--accent);color:var(--accent)}.viz-tools{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}.range-control{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px}.range-control input{width:100px}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.plot{min-width:0}.plot h3{margin:0 0 8px;color:#b9c9de;font-size:12px;font-weight:600}.plot canvas{width:100%;height:auto;display:block;background:#0d1728;border:1px solid var(--line);border-radius:10px}
+.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:12px;white-space:nowrap}th,td{text-align:right;border-bottom:1px solid var(--line);padding:8px 9px}th:first-child,td:first-child{text-align:left}th{color:var(--muted);font-weight:600}tbody tr{cursor:pointer}tbody tr:hover,tbody tr.selected{background:#1b3341}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.fineprint{font-size:10px;color:#8294ad;line-height:1.6;margin:11px 0 0}.pill{font-size:10px;color:var(--accent);border:1px solid #27554f;border-radius:99px;padding:3px 8px}.hidden{display:none!important}.right-align{text-align:right}
+@media(max-width:980px){.layout{grid-template-columns:1fr}.left{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.left .card:first-child{grid-row:span 2}}
+@media(max-width:650px){header{padding-top:15px}.header-actions .label{display:none}.left{display:grid;grid-template-columns:1fr}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.twocol{grid-template-columns:1fr}.card{padding:13px}.viz-tools{align-items:flex-start;flex-direction:column}.range-control input{width:130px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="logo">P</div><div><h1>PlateLab <span style="color:var(--accent)">/</span> Modal Analyzer</h1><p class="tagline">A focused thin-plate vibration workbench</p></div></div>
+  <div class="header-actions"><button class="quiet" id="unitsBtn" title="Toggle length units"><span class="label">Units </span><b id="unitBadge">mm</b></button><button id="resetBtn">Reset</button></div>
+</header>
+<main>
+  <div id="status" class="status" role="status" aria-live="polite">Ready · adjust the plate, material, or restraints to recalculate.</div>
+  <div class="layout">
+    <aside class="left">
+      <section class="card">
+        <div class="card-head"><h2>Plate setup</h2><span class="step">01 / MODEL</span></div>
+        <div class="fields">
+          <div class="field span2"><label for="shape">Geometry</label><select id="shape"><option value="rect">Rectangle / square</option><option value="circle">Circular plate</option></select></div>
+          <div class="field" id="aField"><label for="a"><span>Length a</span><span class="unit length-unit">mm</span></label><input id="a" type="number" min="1" step="any" value="300"></div>
+          <div class="field" id="bField"><label for="b"><span>Width b</span><span class="unit length-unit">mm</span></label><input id="b" type="number" min="1" step="any" value="300"></div>
+          <div class="field hidden" id="diamField"><label for="diam"><span>Diameter</span><span class="unit length-unit">mm</span></label><input id="diam" type="number" min="1" step="any" value="300"></div>
+          <div class="field"><label for="thick"><span>Thickness h</span><span class="unit length-unit">mm</span></label><input id="thick" type="number" min=".05" step="any" value="3"></div>
+          <div class="field span2"><label for="material">Material</label><select id="material"></select></div>
+          <div class="subhead">Material properties <span style="font-weight:400;color:var(--muted)">(editable)</span></div>
+          <div class="field"><label for="young"><span>Young's modulus E</span><span class="unit">GPa</span></label><input id="young" type="number" min=".001" step="any" value="200"></div>
+          <div class="field"><label for="poisson"><span>Poisson ratio ν</span><span class="unit">—</span></label><input id="poisson" type="number" min="0" max=".49" step=".001" value=".30"></div>
+          <div class="field span2"><label for="density"><span>Density ρ</span><span class="unit">kg/m³</span></label><input id="density" type="number" min="1" step="any" value="7850"></div>
+        </div>
+        <div class="material-chips"><span class="chip">Kirchhoff–Love</span><span class="chip">Linear elastic</span><span class="chip">Free vibration</span></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Edge restraints</h2><span class="step">02 / SUPPORTS</span></div>
+        <div id="rectEdges">
+          <div class="edge-grid">
+            <div class="field"><label for="eL">Left edge</label><select id="eL"><option value="C">Clamped</option><option value="S" selected>Simply supported</option><option value="F">Free</option></select></div>
+            <div class="field"><label for="eR">Right edge</label><select id="eR"><option value="C">Clamped</option><option value="S" selected>Simply supported</option><option value="F">Free</option></select></div>
+            <div class="field"><label for="eB">Bottom edge</label><select id="eB"><option value="C">Clamped</option><option value="S" selected>Simply supported</option><option value="F">Free</option></select></div>
+            <div class="field"><label for="eT">Top edge</label><select id="eT"><option value="C">Clamped</option><option value="S" selected>Simply supported</option><option value="F">Free</option></select></div>
+          </div>
+          <div class="toolbar" style="margin-top:10px"><button data-preset="SSSS">SSSS</button><button data-preset="CCCC">CCCC</button><button data-preset="CFFF">Cantilever</button><button data-preset="FFFF">Free</button></div>
+        </div>
+        <div id="circleEdges" class="hidden">
+          <div class="field"><label for="circleBC">Circular edge condition</label><select id="circleBC"><option value="S">Simply supported</option><option value="C">Clamped</option></select></div>
+          <p class="note">Circular results are first-mode axisymmetric estimates for a uniform edge restraint. Mixed circular-edge restraints are not modeled.</p>
+        </div>
+        <p id="bcNote" class="note">Edge order: left, right, bottom, top. Free edges can introduce rigid-body modes.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Motion controls</h2><span class="step">03 / VISUALIZE</span></div>
+        <div class="toolbar"><button class="primary" id="playBtn">Ⅱ Pause</button><button id="phaseBtn">↻ Phase</button><button id="viewBtn">◈ View: 3D</button></div>
+        <div class="viz-tools"><label class="range-control">Speed <input id="speed" type="range" min=".2" max="2.5" step=".1" value="1"><span id="speedVal">1.0×</span></label><label class="range-control">Amplitude <input id="amp" type="range" min=".2" max="1.8" step=".1" value="1"><span id="ampVal">1.0×</span></label></div>
+        <p class="note">Animation is exaggerated and normalized to show the mode shape; it is not a physical displacement prediction.</p>
+      </section>
+    </aside>
+    <div class="right">
+      <section class="card">
+        <div class="card-head"><h2>Live modal response</h2><span id="modelTag" class="pill">RECTANGULAR RITZ MODEL</span></div>
+        <div class="metrics">
+          <div class="metric"><small>Fundamental frequency</small><strong id="f1">—</strong><em>Hz</em></div>
+          <div class="metric"><small>Angular frequency</small><strong id="omega">—</strong><em>rad/s</em></div>
+          <div class="metric"><small>Flexural rigidity D</small><strong id="rigidity">—</strong><em>N·m</em></div>
+          <div class="metric"><small>Plate mass</small><strong id="mass">—</strong><em>kg</em></div>
+        </div>
+        <div class="viz"><canvas id="modeCanvas" width="1000" height="470" aria-label="Animated plate mode shape"></canvas></div>
+        <div class="viz-tools"><div class="toolbar"><button data-mode="prev">← Previous mode</button><span id="modeLabel" class="pill">Mode 1</span><button data-mode="next">Next mode →</button></div><label class="range-control">Mode <input id="modeRange" type="range" min="1" max="10" value="1"><span id="modeCount">1 / 10</span></label></div>
+        <p class="caption">Red/blue indicates opposite modal displacement. The schematic is scaled to plate aspect ratio.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Frequency spectrum</h2><span class="step">MODES / Hz</span></div>
+        <div class="plot"><canvas id="spectrum" width="1000" height="250" aria-label="Modal frequency spectrum"></canvas></div>
+        <p class="fineprint">The Ritz solution provides approximate natural frequencies. Frequencies are not validated design allowables; compare with test or a verified finite-element model for engineering use.</p>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Compare & explore</h2><span class="step">STUDIES</span></div>
+        <div class="twocol">
+          <div class="plot"><h3>Material comparison · same geometry and supports</h3><canvas id="materialsPlot" width="700" height="250"></canvas></div>
+          <div class="plot"><h3>Boundary-condition study · fundamental frequency</h3><canvas id="boundaryPlot" width="700" height="250"></canvas></div>
+        </div>
+        <div class="plot" style="margin-top:14px"><h3>Planform comparison · equal bounding span, simply supported</h3><canvas id="geometryPlot" width="1000" height="250"></canvas></div>
+        <div class="actions" style="margin-top:12px"><button class="primary" id="compareBtn">Run comparisons</button><button id="sweepBtn">Thickness sweep</button><button id="exportBtn">Export CSV</button></div>
+        <div id="sweepWrap" class="plot hidden" style="margin-top:14px"><h3>Thickness sweep · modes 1–3</h3><canvas id="sweepPlot" width="1000" height="260"></canvas></div>
+        <div class="table-wrap" style="margin-top:12px"><table id="resultsTable"><thead><tr><th>Mode</th><th>Frequency (Hz)</th><th>Angular freq. (rad/s)</th><th>λ</th></tr></thead><tbody></tbody></table></div>
+      </section>
+      <section class="card">
+        <div class="card-head"><h2>Model scope & measurements</h2><span class="step">READ BEFORE USE</span></div>
+        <p class="note">Length inputs accept <b>mm</b> or <b>in</b>; elastic modulus is in GPa, density in kg/m³, frequency in Hz, and rigidity in N·m. The unit button converts displayed dimensions without changing the physical model.</p>
+        <p class="note">Rectangular plates use a polynomial Rayleigh–Ritz approximation for thin, homogeneous, isotropic plates and allow individual edge restraints. Circular plates use classical first-mode frequency parameters for uniformly clamped or simply supported rims; only their first mode is shown. Both use Kirchhoff–Love thin-plate theory, which can be inaccurate for thick plates, soft cores, large deflections, or anisotropic laminates.</p>
+        <p class="fineprint">No damping, prestress, shear deformation, material layering, or geometric nonlinearity is included. Free-edge rigid-body modes are omitted from the listed elastic modes. Validate the model and inputs independently before relying on any result.</p>
+      </section>
+    </div>
+  </div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const MATERIALS={
+  'Carbon steel':{E:200,nu:.30,rho:7850},
+  'Stainless steel 304':{E:193,nu:.29,rho:8000},
+  'Stainless steel 316':{E:193,nu:.30,rho:8000},
+  'Tool steel':{E:210,nu:.30,rho:7850},
+  'Aluminium 6061-T6':{E:68.9,nu:.33,rho:2700},
+  'Titanium Ti-6Al-4V':{E:113.8,nu:.342,rho:4430},
+  'Copper':{E:117,nu:.34,rho:8960},
+  'Glass (typical)':{E:70,nu:.22,rho:2500},
+  'Custom':null
+};
+const NB=7, GRID=29, PI=Math.PI, edges=['eL','eR','eB','eT'];
+let unit='mm', result=null, selected=0, paused=false, phase=0, is3d=true, lastTime=0;
+const mat=$('material');
+mat.innerHTML=Object.keys(MATERIALS).map(n=>`<option>${n}</option>`).join('');
+function setMaterial(name){const v=MATERIALS[name];if(!v)return;$('young').value=v.E;$('poisson').value=v.nu;$('density').value=v.rho}
+function setStatus(text,error=false){$('status').textContent=text;$('status').classList.toggle('error',error)}
+function fmt(n,d=2){return Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d,minimumFractionDigits:d}):'—'}
+function lengthM(id){return +$(id).value*(unit==='mm'?.001:.0254)}
+function geometry(){const circle=$('shape').value==='circle';return circle?{circle:true,r:lengthM('diam')/2,h:lengthM('thick')}:{circle:false,a:lengthM('a'),b:lengthM('b'),h:lengthM('thick')}}
+function getBC(){return edges.map(id=>$(id).value)}
+function polMul(a,b){const r=Array(a.length+b.length-1).fill(0);a.forEach((v,i)=>b.forEach((w,j)=>r[i+j]+=v*w));return r}
+function derivative(a){return a.length<2?[0]:a.slice(1).map((v,i)=>v*(i+1))}
+function evaluate(a,x){let s=0;for(let i=a.length-1;i>=0;i--)s=s*x+a[i];return s}
+function power(a,n){let r=[1];for(let i=0;i<n;i++)r=polMul(r,a);return r}
+const LEGENDRE=[[1],[0,1]];
+for(let n=1;n<NB;n++){const A=polMul([0,2*n+1],LEGENDRE[n]).map(v=>v/(n+1)),B=LEGENDRE[n-1].map(v=>v*n/(n+1)),r=Array(Math.max(A.length,B.length)).fill(0);A.forEach((v,i)=>r[i]+=v);B.forEach((v,i)=>r[i]-=v);LEGENDRE.push(r)}
+function gauss(n){const x=[],w=[];for(let i=0;i<n;i++){let z=Math.cos(PI*(i+.75)/(n+.5)),pp=0;for(let t=0;t<100;t++){let p1=1,p2=0;for(let j=1;j<=n;j++){const p3=p2;p2=p1;p1=((2*j-1)*z*p2-(j-1)*p3)/j}pp=n*(z*p1-p2)/(z*z-1);const old=z;z-=p1/pp;if(Math.abs(z-old)<1e-14)break}x.push(z);w.push(2/((1-z*z)*pp*pp))}return{x,w}}
+const QUAD=gauss(24);
+function basisMatrices(p,q){const B=LEGENDRE.map(P=>polMul(power([1,1],p),polMul(power([1,-1],q),P))),D1=B.map(derivative),D2=D1.map(derivative),integrate=(u,v)=>u.map(a=>v.map(b=>a.reduce((s,x,k)=>s+QUAD.w[k]*x*b[k],0))),evalList=F=>F.map(f=>QUAD.x.map(x=>evaluate(f,x)));return{B,A00:integrate(evalList(B),evalList(B)),A20:integrate(evalList(D2),evalList(B)),A22:integrate(evalList(D2),evalList(D2)),A11:integrate(evalList(D1),evalList(D1))}}
+function cholesky(M,n){const L=Array.from({length:n},()=>new Float64Array(n));for(let i=0;i<n;i++)for(let j=0;j<=i;j++){let s=M[i][j];for(let k=0;k<j;k++)s-=L[i][k]*L[j][k];if(i===j){if(!(s>0))throw Error('Mass matrix is not positive definite.');L[i][j]=Math.sqrt(s)}else L[i][j]=s/L[j][j]}return L}
+function forward(L,B,n){const Z=B.map(r=>Float64Array.from(r));for(let i=0;i<n;i++){for(let k=0;k<i;k++){const l=L[i][k];if(l)for(let c=0;c<n;c++)Z[i][c]-=l*Z[k][c]}for(let c=0;c<n;c++)Z[i][c]/=L[i][i]}return Z}
+function transpose(A){return A.map((_,i)=>Float64Array.from(A,r=>r[i]))}
+function jacobi(A,n){const V=Array.from({length:n},(_,i)=>{const r=new Float64Array(n);r[i]=1;return r});
+  for(let sweep=0;sweep<90;sweep++){let max=0,diag=0;for(let p=0;p<n;p++){diag+=A[p][p]*A[p][p];for(let q=p+1;q<n;q++)max=Math.max(max,Math.abs(A[p][q]))}if(max<1e-13*Math.max(1,Math.sqrt(diag)))break;
+    for(let p=0;p<n-1;p++)for(let q=p+1;q<n;q++){const apq=A[p][q];if(Math.abs(apq)<1e-15*Math.max(1,Math.abs(A[p][p]),Math.abs(A[q][q])))continue;
+      const tau=(A[q][q]-A[p][p])/(2*apq),t=(tau>=0?1:-1)/(Math.abs(tau)+Math.sqrt(1+tau*tau)),c=1/Math.sqrt(1+t*t),s=t*c,app=A[p][p],aqq=A[q][q];
+      A[p][p]=app-t*apq;A[q][q]=aqq+t*apq;A[p][q]=A[q][p]=0;
+      for(let k=0;k<n;k++)if(k!==p&&k!==q){const akp=A[k][p],akq=A[k][q];A[k][p]=A[p][k]=c*akp-s*akq;A[k][q]=A[q][k]=s*akp+c*akq}
+      for(let k=0;k<n;k++){const vkp=V[k][p],vkq=V[k][q];V[k][p]=c*vkp-s*vkq;V[k][q]=s*vkp+c*vkq}
+    }
+  }return V}
+function solveRect(bc,g,material){const E=material.E*1e9,nu=material.nu,rho=material.rho,h=g.h,a=g.a,b=g.b,D=E*h**3/(12*(1-nu**2)),D12=nu*D,D66=(1-nu)*D/2,px=[{C:2,S:1,F:0}[bc[0]],{C:2,S:1,F:0}[bc[1]]],py=[{C:2,S:1,F:0}[bc[2]],{C:2,S:1,F:0}[bc[3]]],X=basisMatrices(...px),Y=basisMatrices(...py),n=NB,N=n*n,area=a*b/4,kx=(2/a)**4,ky=(2/b)**4,kxy=(2/a)**2*(2/b)**2,K=Array.from({length:N},()=>new Float64Array(N)),M=Array.from({length:N},()=>new Float64Array(N));
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++){const row=i*n+j;for(let k=0;k<n;k++)for(let l=0;l<n;l++){const col=k*n+l;K[row][col]=area*(D*kx*X.A22[i][k]*Y.A00[j][l]+D*ky*X.A00[i][k]*Y.A22[j][l]+D12*kxy*(X.A20[i][k]*Y.A20[l][j]+X.A20[k][i]*Y.A20[j][l])+4*D66*kxy*X.A11[i][k]*Y.A11[j][l]);M[row][col]=rho*h*area*X.A00[i][k]*Y.A00[j][l]}}
+  const L=cholesky(M,N),C=forward(L,transpose(forward(L,K,N)),N);for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)C[i][j]=C[j][i]=(C[i][j]+C[j][i])/2;
+  const V=jacobi(C,N),vals=C.map((r,i)=>({v:r[i],i})).filter(o=>o.v>0&&Number.isFinite(o.v)).sort((x,y)=>x.v-y.v),cut=vals.length?vals[Math.min(5,vals.length-1)].v*1e-8:0,modes=[];
+  for(const item of vals){if(item.v<cut)continue;const y=V.map(r=>r[item.i]),coef=new Float64Array(N);for(let i=N-1;i>=0;i--){let s=y[i];for(let k=i+1;k<N;k++)s-=L[k][i]*coef[k];coef[i]=s/L[i][i]}modes.push({f:Math.sqrt(item.v)/(2*PI),lambda:Math.sqrt(item.v)*a*a*Math.sqrt(rho*h/D),coef});if(modes.length>=10)break}
+  return{circle:false,modes,D,mass:rho*h*a*b,a,b,h,X:X.B,Y:Y.B,bc,material}
+}
+function solveCircle(bc,g,material){const E=material.E*1e9,nu=material.nu,rho=material.rho,h=g.h,D=E*h**3/(12*(1-nu**2)),omegaFactor=bc==='C'?10.215:4.977,f=omegaFactor/(2*PI*g.r*g.r)*Math.sqrt(D/(rho*h));return{circle:true,modes:[{f,lambda:omegaFactor,coef:null}],D,mass:rho*h*PI*g.r*g.r,r:g.r,h,bc,material}}
+function modeShape(R,index){if(R.circle){const n=GRID,grid=[];for(let i=0;i<n;i++){grid[i]=[];for(let j=0;j<n;j++){const x=-1+2*i/(n-1),y=-1+2*j/(n-1),r=Math.hypot(x,y);grid[i][j]=r>1?NaN:(R.bc==='C'?(1-r*r)**2:1-r*r)}}return{grid,coords:Array.from({length:n},(_,i)=>-1+2*i/(n-1)),circle:true}}
+  const sg=Array.from({length:GRID},(_,i)=>-1+2*i/(GRID-1)),xs=R.X.map(p=>sg.map(s=>evaluate(p,s))),ys=R.Y.map(p=>sg.map(s=>evaluate(p,s))),grid=[];let max=0;for(let i=0;i<GRID;i++){grid[i]=[];for(let j=0;j<GRID;j++){let s=0;for(let p=0;p<NB;p++)for(let q=0;q<NB;q++)s+=R.modes[index].coef[p*NB+q]*xs[p][i]*ys[q][j];grid[i][j]=s;max=Math.max(max,Math.abs(s))}}for(const row of grid)for(let j=0;j<row.length;j++)row[j]/=max||1;return{grid,coords:sg,circle:false}}
+function currentMaterial(){return{E:+$('young').value,nu:+$('poisson').value,rho:+$('density').value}}
+function validate(g,m){return Number.isFinite(m.E)&&m.E>0&&Number.isFinite(m.rho)&&m.rho>0&&m.nu>=0&&m.nu<.5&&g.h>0&&(g.circle?g.r>0:g.a>0&&g.b>0)}
+function clearResults(){result=null;selected=0;$('modeRange').disabled=true;$('modeRange').value=1;for(const id of ['f1','omega','rigidity','mass'])$(id).textContent='—';$('resultsTable').querySelector('tbody').innerHTML='';$('modeLabel').textContent='No valid mode';$('modeCount').textContent='—';for(const id of ['modeCanvas','spectrum','materialsPlot','boundaryPlot','geometryPlot']){const c=$(id),g=c.getContext('2d');g.clearRect(0,0,c.width,c.height);c.dataset.ready=''}}
+function calculate(){try{const g=geometry(),m=currentMaterial();if(!validate(g,m)){clearResults();setStatus('Check inputs: dimensions, thickness, modulus, and density must be positive; Poisson ratio must be from 0 to less than 0.5.',true);return}
+    for(const id of ['materialsPlot','boundaryPlot','geometryPlot'])$(id).dataset.ready='';
+    result=g.circle?solveCircle($('circleBC').value,g,m):solveRect(getBC(),g,m);if(!result.modes.length)throw Error('No positive elastic modes found. Check the edge restraints and dimensions.');
+    selected=Math.min(selected,result.modes.length-1);updateView();setStatus(`Updated · ${g.circle?'circular first-mode estimate':`edge restraints ${getBC().join(' / ')}`} · ${result.modes.length} mode${result.modes.length===1?'':'s'} available.`);
+  }catch(e){clearResults();setStatus(`Calculation failed: ${e.message}`,true)}}
+function updateView(){if(!result)return;const mode=result.modes[selected];$('f1').textContent=fmt(result.modes[0].f);$('omega').textContent=fmt(mode.f*2*PI);$('rigidity').textContent=fmt(result.D,3);$('mass').textContent=fmt(result.mass,3);$('modelTag').textContent=result.circle?'CIRCULAR · FIRST-MODE ESTIMATE':'RECTANGULAR · RITZ';
+  $('modeRange').disabled=false;$('modeRange').max=result.modes.length;$('modeRange').value=selected+1;$('modeCount').textContent=`${selected+1} / ${result.modes.length}`;$('modeLabel').textContent=`Mode ${selected+1} · ${fmt(mode.f)} Hz`;
+  $('resultsTable').querySelector('tbody').innerHTML=result.modes.map((x,i)=>`<tr data-i="${i}" class="${i===selected?'selected':''}"><td>${i+1}</td><td>${fmt(x.f)}</td><td>${fmt(2*PI*x.f)}</td><td>${fmt(x.lambda,3)}</td></tr>`).join('');document.querySelectorAll('#resultsTable tbody tr').forEach(row=>row.addEventListener('click',()=>selectMode(+row.dataset.i)));
+  drawSpectrum();drawMode();if($('boundaryPlot').dataset.ready!=='1')drawBoundaryPlaceholder();if($('materialsPlot').dataset.ready!=='1')drawMaterialPlaceholder();if($('geometryPlot').dataset.ready!=='1')drawGeometryPlaceholder()}
+function selectMode(i){if(!result)return;selected=Math.max(0,Math.min(i,result.modes.length-1));updateView()}
+function setShapeUI(){const circle=$('shape').value==='circle';$('aField').classList.toggle('hidden',circle);$('bField').classList.toggle('hidden',circle);$('diamField').classList.toggle('hidden',!circle);$('rectEdges').classList.toggle('hidden',circle);$('circleEdges').classList.toggle('hidden',!circle);$('bcNote').classList.toggle('hidden',circle);$('modelTag').textContent=circle?'CIRCULAR · FIRST-MODE ESTIMATE':'RECTANGULAR · RITZ'}
+function niceCanvas(canvas){const r=canvas.getBoundingClientRect(),dpr=Math.max(1,window.devicePixelRatio||1),w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.width*canvas.height/canvas.width*dpr));if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}const c=canvas.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);return{ctx:c,w:r.width,h:r.width*canvas.height/canvas.width}}
+function drawMode(){const c=$('modeCanvas'),{ctx:g,w:W,h:H}=niceCanvas(c);g.clearRect(0,0,W,H);if(!result)return;const sh=modeShape(result,selected),grid=sh.grid,margin=32,cx=W/2,cy=H/2,amp=+$('amp').value,osc=paused?Math.cos(phase):Math.sin(phase),maxW=Math.min(W*.75,H*.68),nx=GRID,ny=GRID;g.fillStyle='#8092aa';g.font='12px system-ui';g.textAlign='left';g.fillText(result.circle?'CIRCULAR PLATE · TOP VIEW':'MODE SHAPE · DEFORMED VIEW',16,22);
+  if(result.circle){const scale=maxW/2;for(let i=0;i<nx-1;i++)for(let j=0;j<ny-1;j++){const vals=[grid[i][j],grid[i+1][j],grid[i+1][j+1],grid[i][j+1]];if(vals.some(Number.isNaN))continue;const x0=(sh.coords[i]+1)/2,y0=(sh.coords[j]+1)/2,x1=(sh.coords[i+1]+1)/2,y1=(sh.coords[j+1]+1)/2,v=vals.reduce((a,b)=>a+b,0)/4*osc;g.fillStyle=shade(v);g.beginPath();g.moveTo(cx+(x0-.5)*2*scale,cy+(y0-.5)*2*scale);g.lineTo(cx+(x1-.5)*2*scale,cy+(y0-.5)*2*scale);g.lineTo(cx+(x1-.5)*2*scale,cy+(y1-.5)*2*scale);g.lineTo(cx+(x0-.5)*2*scale,cy+(y1-.5)*2*scale);g.closePath();g.fill()}g.strokeStyle='#69d5c3';g.lineWidth=2;g.beginPath();g.arc(cx,cy,scale,0,2*PI);g.stroke();return}
+  const aspect=result.a/result.b,plotScale=Math.min(maxW/(Math.max(1,aspect)),(H-95)/1)*.86,plateW=plotScale*Math.min(1.7,aspect),plateH=plotScale*Math.min(1.7,1/aspect);const theta=is3d?.58:0,cs=Math.cos(theta),sn=Math.sin(theta);
+  const point=(i,j,v)=>{const u=(sh.coords[i])*plateW/2,v0=(sh.coords[j])*plateH/2,depth=v*osc*amp*Math.min(plateW,plateH)*.13;if(!is3d)return[cx+u,cy-v0-depth];return[cx+u*cs-v0*sn,cy+u*sn*.32+v0*cs*.32-depth]};
+  for(let i=0;i<nx-1;i++)for(let j=0;j<ny-1;j++){const ids=[[i,j],[i+1,j],[i+1,j+1],[i,j+1]],pts=ids.map(([x,y])=>point(x,y,grid[x][y]));g.beginPath();pts.forEach((p,k)=>k?g.lineTo(...p):g.moveTo(...p));g.closePath();g.fillStyle=shade(ids.reduce((s,[x,y])=>s+grid[x][y],0)/4*osc);g.fill();g.strokeStyle='#ffffff12';g.lineWidth=.5;g.stroke()}
+  if(!is3d){g.strokeStyle='#69d5c3';g.lineWidth=2;g.strokeRect(cx-plateW/2,cy-plateH/2,plateW,plateH)}
+  function shade(v){const t=Math.min(1,Math.abs(v));return v>=0?`rgb(${Math.round(55+170*t)},${Math.round(105+55*t)},${Math.round(133+48*t)})`:`rgb(${Math.round(46+70*t)},${Math.round(94+40*t)},${Math.round(160+85*t)})`}
+}
+function drawSpectrum(){const c=$('spectrum'),{ctx:g,w:W,h:H}=niceCanvas(c);g.clearRect(0,0,W,H);if(!result)return;const values=result.modes.map(x=>x.f),max=Math.max(...values)*1.12||1,L=48,R=14,T=16,B=36,plotW=W-L-R,plotH=H-T-B;g.font='10px system-ui';for(let i=0;i<=4;i++){const y=T+plotH*i/4;g.strokeStyle='#263752';g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillStyle='#9aabc3';g.textAlign='right';g.fillText(fmt(max*(1-i/4),0),L-6,y+3)}const bw=Math.min(45,plotW/values.length*.55);values.forEach((v,i)=>{const x=L+plotW*(i+.5)/values.length,y=T+plotH*(1-v/max);g.fillStyle=i===selected?'#69d5c3':'#4775a8';g.fillRect(x-bw/2,y,bw,T+plotH-y);g.fillStyle='#cbd8e8';g.textAlign='center';g.fillText(String(i+1),x,H-14)});g.fillStyle='#9aabc3';g.textAlign='left';g.fillText('Frequency (Hz)',L,T+10)}
+function drawBars(canvas,data,labels,colors,unitLabel){const {ctx:g,w:W,h:H}=niceCanvas(canvas);g.clearRect(0,0,W,H);const L=45,R=10,T=18,B=43,plotW=W-L-R,plotH=H-T-B,max=Math.max(1,...data.flat())*1.12,n=data[0]?.length||1;g.font='10px system-ui';for(let i=0;i<=4;i++){const y=T+plotH*i/4;g.strokeStyle='#263752';g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillStyle='#9aabc3';g.textAlign='right';g.fillText(fmt(max*(1-i/4),0),L-5,y+3)}const group=plotW/n,bw=Math.min(22,group/(data.length+1));data.forEach((series,s)=>series.forEach((v,i)=>{const x=L+group*i+group/2+(s-(data.length-1)/2)*bw,y=T+plotH*(1-v/max);g.fillStyle=colors[s];g.fillRect(x-bw*.4,y,bw*.8,T+plotH-y);if(s===0){g.fillStyle='#aebed2';g.textAlign='center';g.fillText(labels[i],L+group*i+group/2,H-18)}}));g.fillStyle='#9aabc3';g.textAlign='left';g.fillText(unitLabel,L,T+10)}
+function drawMaterialPlaceholder(){drawBars($('materialsPlot'),[[result?.modes[0].f||0]],['Run'],['#69d5c3'],'Hz');$('materialsPlot').dataset.ready='1'}
+function drawBoundaryPlaceholder(){drawBars($('boundaryPlot'),[[result?.modes[0].f||0]],['Run'],['#77a9ff'],'Hz');$('boundaryPlot').dataset.ready='1'}
+function drawGeometryPlaceholder(){drawBars($('geometryPlot'),[[result?.modes[0].f||0]],['Run'],['#ffbf69'],'Hz');$('geometryPlot').dataset.ready='1'}
+function materialFreq(base,other){const ratio=(other.E/(1-other.nu**2)/other.rho)/(base.E/(1-base.nu**2)/base.rho);return result.modes[0].f*Math.sqrt(ratio)}
+function compare(){try{const names=['Carbon steel','Stainless steel 304','Aluminium 6061-T6','Titanium Ti-6Al-4V'],base=currentMaterial(),freqs=names.map(n=>materialFreq(base,MATERIALS[n]));drawBars($('materialsPlot'),[freqs],names.map(n=>n.replace('Stainless steel ','SS ')),['#69d5c3'],'Hz');$('materialsPlot').dataset.ready='1';
+    const bcs=result.circle?['S','C']:['SSSS','CCCC','CFFF','CSCS','SFSF','FFFF'],fb=bcs.map(code=>{if(result.circle)return solveCircle(code,geometry(),base).modes[0].f;return solveRect([...code],geometry(),base).modes[0].f});drawBars($('boundaryPlot'),[fb],bcs,['#77a9ff'],'Hz');$('boundaryPlot').dataset.ready='1';
+    const g=geometry(),span=g.circle?2*g.r:Math.max(g.a,g.b),h=g.h,rect=g.circle?{circle:false,a:span,b:span,h}:{...g},square={circle:false,a:span,b:span,h},circle={circle:true,r:span/2,h};
+    const shapeF=[solveRect(['S','S','S','S'],rect,base).modes[0].f,solveRect(['S','S','S','S'],square,base).modes[0].f,solveCircle('S',circle,base).modes[0].f];
+    drawBars($('geometryPlot'),[shapeF],['Rectangle','Square','Circle'],['#ffbf69'],'Hz');$('geometryPlot').dataset.ready='1';setStatus('Comparison complete · material and support studies hold other inputs fixed; shape study uses the same bounding span and simply supported edges.');
+  }catch(e){setStatus(`Comparison failed: ${e.message}`,true)}}
+function thicknessSweep(){try{const g=geometry(),baseH=g.h,vals=[.5,.75,1,1.25,1.5,2].map(x=>baseH*x),series=Array.from({length:g.circle?1:3},()=>[]),xs=[];$('sweepWrap').classList.remove('hidden');for(const h of vals){const gg={...g,h},r=g.circle?solveCircle($('circleBC').value,gg,currentMaterial()):solveRect(getBC(),gg,currentMaterial());xs.push(fmt(h/(unit==='mm'?.001:.0254),1));for(let i=0;i<series.length;i++)series[i].push(r.modes[i]?.f||0)}drawLine($('sweepPlot'),xs,series)}catch(e){setStatus(`Sweep failed: ${e.message}`,true)}}
+function drawLine(canvas,xs,series){const{ctx:g,w:W,h:H}=niceCanvas(canvas);g.clearRect(0,0,W,H);const L=48,R=14,T=18,B=34,plotW=W-L-R,plotH=H-T-B,all=series.flat(),max=Math.max(1,...all)*1.08;g.font='10px system-ui';for(let i=0;i<=4;i++){const y=T+plotH*i/4;g.strokeStyle='#263752';g.beginPath();g.moveTo(L,y);g.lineTo(W-R,y);g.stroke();g.fillStyle='#9aabc3';g.textAlign='right';g.fillText(fmt(max*(1-i/4),0),L-5,y+3)}const colors=['#69d5c3','#77a9ff','#ffbf69'];series.forEach((arr,s)=>{g.beginPath();g.strokeStyle=colors[s];g.lineWidth=2;arr.forEach((v,i)=>{const x=L+plotW*i/(arr.length-1),y=T+plotH*(1-v/max);i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke();arr.forEach((v,i)=>{const x=L+plotW*i/(arr.length-1),y=T+plotH*(1-v/max);g.fillStyle=colors[s];g.beginPath();g.arc(x,y,3,0,2*PI);g.fill()})});xs.forEach((x,i)=>{g.fillStyle='#9aabc3';g.textAlign='center';g.fillText(x,L+plotW*i/(xs.length-1),H-13)})}
+function exportCSV(){if(!result)return;const lines=[['Mode','Frequency_Hz','Angular_frequency_rad_s','Lambda'],...result.modes.map((m,i)=>[i+1,m.f,2*PI*m.f,m.lambda])].map(r=>r.join(','));const blob=new Blob([lines.join('\r\n')],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='platelab-modal-results.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+function reset(){unit='mm';$('unitBadge').textContent=unit;document.querySelectorAll('.length-unit').forEach(e=>e.textContent=unit);$('shape').value='rect';$('a').value=300;$('b').value=300;$('diam').value=300;$('thick').value=3;mat.value='Carbon steel';setMaterial(mat.value);edges.forEach(id=>$(id).value='S');$('circleBC').value='S';$('speed').value=1;$('amp').value=1;$('speedVal').textContent='1.0×';$('ampVal').textContent='1.0×';$('sweepWrap').classList.add('hidden');for(const id of ['materialsPlot','boundaryPlot','geometryPlot'])$(id).dataset.ready='';selected=0;setShapeUI();calculate()}
+function animate(time){if(!paused&&lastTime){phase+=(time-lastTime)*.004*(+$('speed').value)}lastTime=time;drawMode();requestAnimationFrame(animate)}
+function convertUnit(){const to=unit==='mm'?'in':'mm',factor=unit==='mm'?1/25.4:25.4;for(const id of ['a','b','diam','thick'])$(id).value=(+$ (id).value*factor).toFixed(6);unit=to;$('unitBadge').textContent=unit;document.querySelectorAll('.length-unit').forEach(e=>e.textContent=unit);calculate()}
+$('shape').addEventListener('change',()=>{setShapeUI();selected=0;calculate()});
+mat.addEventListener('change',()=>{setMaterial(mat.value);calculate()});
+['a','b','diam','thick','young','poisson','density',...edges,'circleBC'].forEach(id=>$(id).addEventListener('input',()=>{if(['young','poisson','density'].includes(id))mat.value='Custom';calculate()}));
+document.querySelectorAll('[data-preset]').forEach(btn=>btn.addEventListener('click',()=>{[...btn.dataset.preset].forEach((v,i)=>$(edges[i]).value=v);calculate()}));
+$('modeRange').addEventListener('input',e=>selectMode(+e.target.value-1));
+document.querySelector('[data-mode="prev"]').addEventListener('click',()=>selectMode(selected-1));document.querySelector('[data-mode="next"]').addEventListener('click',()=>selectMode(selected+1));
+$('playBtn').addEventListener('click',()=>{paused=!paused;$('playBtn').textContent=paused?'▶ Play':'Ⅱ Pause'});
+$('phaseBtn').addEventListener('click',()=>{phase+=PI/2;drawMode()});$('viewBtn').addEventListener('click',()=>{is3d=!is3d;$('viewBtn').textContent=`◈ View: ${is3d?'3D':'Top'}`;drawMode()});
+$('speed').addEventListener('input',e=>$('speedVal').textContent=`${(+e.target.value).toFixed(1)}×`);$('amp').addEventListener('input',e=>{$('ampVal').textContent=`${(+e.target.value).toFixed(1)}×`;drawMode()});
+$('unitsBtn').addEventListener('click',convertUnit);$('resetBtn').addEventListener('click',reset);$('compareBtn').addEventListener('click',compare);$('sweepBtn').addEventListener('click',thicknessSweep);$('exportBtn').addEventListener('click',exportCSV);
+window.addEventListener('resize',()=>{if(result){updateView();if($('materialsPlot').dataset.ready==='1')compare()}});
+setShapeUI();calculate();requestAnimationFrame(animate);
+</script>
+</body>
+</html>
