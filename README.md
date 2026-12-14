@@ -1,5 +1,7 @@
 # PlateLab Modal Analyzer
 
+<img src="assets/platelab-logo.svg" alt="PlateLab logo" width="96">
+
 A standalone, browser-based tool for estimating the natural frequencies and mode shapes of thin plates. Open [`index.html`](index.html) directly in a modern browser; no build step or external dependencies are required.
 
 ## Features
